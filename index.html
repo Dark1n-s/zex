@@ -1172,7 +1172,7 @@
       <a href="#download">Install</a>
     </nav>
 
-    <a href="https://github.com/furthermore-s/zex./releases/latest/download/zex.apk" class="nav-cta" id="navDownloadBtn">
+    <a href="https://github.com/furthermore-s/zex/releases/latest/download/zex.apk" class="nav-cta" id="navDownloadBtn">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
         <polyline points="7 10 12 15 17 10" />
@@ -1565,7 +1565,7 @@
         </div>
 
         <div class="cta-group">
-          <a href="https://github.com/furthermore-s/НАЗВА_РЕПО/releases/latest/download/zex.apk" class="btn-download" id="mainDownloadBtn">
+          <a href="https://github.com/furthermore-s/zex/releases/latest/download/zex.apk" class="btn-download" id="mainDownloadBtn">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="7 10 12 15 17 10" />
@@ -1603,7 +1603,10 @@
   </footer>
 
   <script>
-    const APK_URL = './zex.apk';
+    const GITHUB_USER = 'furthermore-s';
+    const REPO_NAME = 'zex';
+    const APK_URL = `https://github.com/${GITHUB_USER}/${REPO_NAME}/releases/latest/download/zex.apk`;
+    const RELEASE_API_URL = `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/releases/latest`;
     const navDownloadBtn = document.getElementById('navDownloadBtn');
     const mainDownloadBtn = document.getElementById('mainDownloadBtn');
     const apkSizeEl = document.getElementById('apkSize');
@@ -1618,6 +1621,8 @@
 
     navDownloadBtn.setAttribute('href', APK_URL);
     mainDownloadBtn.setAttribute('href', APK_URL);
+    navDownloadBtn.removeAttribute('download');
+    mainDownloadBtn.removeAttribute('download');
 
     const fullSha = copyShaBtn.dataset.sha || '';
     const isValidSha = /^[a-f0-9]{64}$/i.test(fullSha);
@@ -1699,19 +1704,22 @@
       });
     });
 
-    fetch(APK_URL, { method: 'HEAD' })
-      .then((res) => {
-        if (!res.ok) {
-          apkStatusEl.innerHTML = 'Place <strong>zex.apk</strong> next to index.html to activate direct download';
+    fetch(RELEASE_API_URL)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((release) => {
+        const asset = release?.assets?.find((item) => item.name === 'zex.apk');
+        if (!asset) {
           return;
         }
-        const bytes = Number(res.headers.get('content-length'));
-        if (bytes > 0) {
-          apkSizeEl.textContent = (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        if (asset.browser_download_url) {
+          navDownloadBtn.setAttribute('href', asset.browser_download_url);
+          mainDownloadBtn.setAttribute('href', asset.browser_download_url);
         }
-        const lastModified = res.headers.get('last-modified');
-        if (lastModified) {
-          const parsedDate = new Date(lastModified);
+        if (asset.size > 0 && apkSizeEl) {
+          apkSizeEl.textContent = (asset.size / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+        if (asset.updated_at && apkDateEl) {
+          const parsedDate = new Date(asset.updated_at);
           if (!Number.isNaN(parsedDate.getTime())) {
             apkDateEl.textContent = parsedDate.toLocaleDateString('en-US', {
               month: 'short',
@@ -1719,6 +1727,9 @@
               year: 'numeric'
             });
           }
+        }
+        if (apkStatusEl) {
+          apkStatusEl.textContent = `Verified release ${release.tag_name} · Direct GitHub CDN`;
         }
       })
       .catch(() => {});
