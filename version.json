@@ -1,10 +1,10 @@
 {
-  "version": "1.0.3",
+  "version": "1.0.4",
   "url": "https://zeroexcuses.app",
   "downloadUrl": "https://github.com/furthermore-s/zex/releases/latest/download/zex.apk",
-  "sha256": "629eff6ed2dbe9adec756b19a0340dbc6e366110344cc3ab387306470b30d529",
-  "sizeBytes": 27834011,
+  "sha256": "d10cc6fa22698c59eabdd13a125a18964b68d0194572fb1ccb9cb94e429fc450",
+  "sizeBytes": 27833431,
   "sizeMb": "26.5 MB",
-  "updatedAt": "2026-12-01T11:52:24.549Z",
-  "virustotalUrl": "https://www.virustotal.com/gui/file/629eff6ed2dbe9adec756b19a0340dbc6e366110344cc3ab387306470b30d529"
+  "updatedAt": "2026-12-01T12:05:55.366Z",
+  "virustotalUrl": "https://www.virustotal.com/gui/file/d10cc6fa22698c59eabdd13a125a18964b68d0194572fb1ccb9cb94e429fc450"
 }
