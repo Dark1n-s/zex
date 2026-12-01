@@ -1111,6 +1111,35 @@
       color: var(--dim);
     }
 
+    .community-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 12px;
+      color: var(--text);
+      font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .community-chip {
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 5px 9px;
+      background: var(--surface-elevated);
+      color: var(--bone);
+      cursor: pointer;
+      font: inherit;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .community-chip:hover {
+      border-color: var(--bone);
+      background: rgba(225, 220, 201, 0.12);
+    }
+
     .reveal {
       opacity: 0;
       transform: translateY(24px);
@@ -1525,7 +1554,7 @@
   <section id="download" class="section reveal">
     <div class="release-box">
       <div>
-        <div class="eyebrow"><span data-zex="version">v1.0.2</span> · Direct Release</div>
+        <div class="eyebrow"><span data-zex="version">v1.0.3</span> · Direct Release</div>
         <h2 class="release-title">Install zeroexcuses. on Android.</h2>
         <p class="release-sub">
           Signed direct APK build. Updates install cleanly over existing versions without touching your local training database.
@@ -1551,7 +1580,7 @@
             id="vtLink"
             class="vt-badge"
             data-zex="virustotal"
-            href="https://www.virustotal.com/gui/file/ce1b251ace54a2f12f86db877aed40d34617a0cb097751902348d15780f9a59f"
+            href="https://www.virustotal.com/gui/file/629eff6ed2dbe9adec756b19a0340dbc6e366110344cc3ab387306470b30d529"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -1559,9 +1588,9 @@
             <span>VirusTotal Verified · Clean</span>
             <span aria-hidden="true">↗</span>
           </a>
-          <button type="button" id="copyShaBtn" class="sha-chip" data-zex="copy-sha256" data-sha="ce1b251ace54a2f12f86db877aed40d34617a0cb097751902348d15780f9a59f">
+          <button type="button" id="copyShaBtn" class="sha-chip" data-zex="copy-sha256" data-sha="629eff6ed2dbe9adec756b19a0340dbc6e366110344cc3ab387306470b30d529">
             <span class="sha-label">SHA-256</span>
-            <span id="shaPreview" class="sha-preview" data-zex="sha256" data-sha="ce1b251ace54a2f12f86db877aed40d34617a0cb097751902348d15780f9a59f">ce1b251a...80f9a59f</span>
+            <span id="shaPreview" class="sha-preview" data-zex="sha256" data-sha="629eff6ed2dbe9adec756b19a0340dbc6e366110344cc3ab387306470b30d529">629eff6e...0b30d529</span>
           </button>
         </div>
 
@@ -1576,7 +1605,7 @@
           </a>
           <button type="button" class="btn-copy" id="copyLinkBtn">Copy Page Link</button>
         </div>
-        <p class="status-line" id="apkStatus">Verified release v1.0.2 · Direct GitHub CDN</p>
+        <p class="status-line" id="apkStatus">Verified release v1.0.3 · Direct GitHub CDN</p>
       </div>
 
       <div class="install-panel">
@@ -1600,6 +1629,13 @@
   </section>
 
   <footer class="footer">
+    <p class="community-line">
+      <span>Post your lifts &amp; miles with</span>
+      <button type="button" class="community-chip" id="communityTagBtn" aria-label="Copy #zeroexcusescommunity">
+        #zeroexcusescommunity
+      </button>
+      <span>to get featured.</span>
+    </p>
     zeroexcuses. · Direct Android Distribution
   </footer>
 
@@ -1614,6 +1650,7 @@
     const apkStatusEl = document.getElementById('apkStatus');
     const copyLinkBtn = document.getElementById('copyLinkBtn');
     const copyShaBtn = document.getElementById('copyShaBtn');
+    const communityTagBtn = document.getElementById('communityTagBtn');
     const shaPreview = document.getElementById('shaPreview');
     const vtLink = document.getElementById('vtLink');
     const scrollProgress = document.getElementById('scrollProgress');
@@ -1646,6 +1683,21 @@
         window.setTimeout(() => {
           shaPreview.textContent = currentPreview;
         }, 1800);
+      }
+    });
+
+    communityTagBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText('#zeroexcusescommunity');
+        communityTagBtn.textContent = 'COPIED';
+        window.setTimeout(() => {
+          communityTagBtn.textContent = '#zeroexcusescommunity';
+        }, 1500);
+      } catch {
+        communityTagBtn.textContent = 'COPY UNAVAILABLE';
+        window.setTimeout(() => {
+          communityTagBtn.textContent = '#zeroexcusescommunity';
+        }, 1500);
       }
     });
 
