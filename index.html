@@ -1172,7 +1172,7 @@
       <a href="#download">Install</a>
     </nav>
 
-    <a href="https://github.com/furthermore-s/zex/releases/latest/download/zex.apk" class="nav-cta" id="navDownloadBtn">
+    <a href="https://github.com/furthermore-s/zex/releases/latest/download/zex.apk" class="nav-cta" id="navDownloadBtn" data-zex="download">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
         <polyline points="7 10 12 15 17 10" />
@@ -1525,7 +1525,7 @@
   <section id="download" class="section reveal">
     <div class="release-box">
       <div>
-        <div class="eyebrow">Direct Release</div>
+        <div class="eyebrow"><span data-zex="version">v1.0.1</span> · Direct Release</div>
         <h2 class="release-title">Install zeroexcuses. on Android.</h2>
         <p class="release-sub">
           Signed direct APK build. Updates install cleanly over existing versions without touching your local training database.
@@ -1538,11 +1538,11 @@
           </div>
           <div class="meta-box">
             <div class="meta-k">Size</div>
-            <div class="meta-v" id="apkSize">26.4 MB</div>
+            <div class="meta-v" id="apkSize" data-zex="size">26.5 MB</div>
           </div>
           <div class="meta-box">
             <div class="meta-k">Build</div>
-            <div class="meta-v" id="apkDate">arm64-v8a</div>
+            <div class="meta-v" id="apkDate" data-zex="date">Dec 1, 2026</div>
           </div>
         </div>
 
@@ -1550,7 +1550,8 @@
           <a
             id="vtLink"
             class="vt-badge"
-            href="https://www.virustotal.com/gui/file/cff5c02110a8e60c14bd898e2821bf27191b702da8c09bf3faba08b140ab0b3e?nocache=1"
+            data-zex="virustotal"
+            href="https://www.virustotal.com/gui/file/aaa8532f470341593f7980476b65c2e50cd8279561112a6bd199e0618cde2ebc"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -1558,14 +1559,14 @@
             <span>VirusTotal Verified · Clean</span>
             <span aria-hidden="true">↗</span>
           </a>
-          <button type="button" id="copyShaBtn" class="sha-chip" data-sha="cff5c02110a8e60c14bd898e2821bf27191b702da8c09bf3faba08b140ab0b3e">
+          <button type="button" id="copyShaBtn" class="sha-chip" data-zex="copy-sha256" data-sha="aaa8532f470341593f7980476b65c2e50cd8279561112a6bd199e0618cde2ebc">
             <span class="sha-label">SHA-256</span>
-            <span id="shaPreview" class="sha-preview">Run build to generate</span>
+            <span id="shaPreview" class="sha-preview" data-zex="sha256" data-sha="aaa8532f470341593f7980476b65c2e50cd8279561112a6bd199e0618cde2ebc">aaa8532f...8cde2ebc</span>
           </button>
         </div>
 
         <div class="cta-group">
-          <a href="https://github.com/furthermore-s/zex/releases/latest/download/zex.apk" class="btn-download" id="mainDownloadBtn">
+          <a href="https://github.com/furthermore-s/zex/releases/latest/download/zex.apk" class="btn-download" id="mainDownloadBtn" data-zex="download">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="7 10 12 15 17 10" />
@@ -1575,7 +1576,7 @@
           </a>
           <button type="button" class="btn-copy" id="copyLinkBtn">Copy Page Link</button>
         </div>
-        <p class="status-line" id="apkStatus">Compatible with Android 8.0 and newer</p>
+        <p class="status-line" id="apkStatus">Verified release v1.0.1 · Direct GitHub CDN</p>
       </div>
 
       <div class="install-panel">
@@ -1603,10 +1604,9 @@
   </footer>
 
   <script>
-    const GITHUB_USER = 'furthermore-s';
-    const REPO_NAME = 'zex';
+    const GITHUB_USER = "furthermore-s";
+    const REPO_NAME = "zex";
     const APK_URL = `https://github.com/${GITHUB_USER}/${REPO_NAME}/releases/latest/download/zex.apk`;
-    const RELEASE_API_URL = `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/releases/latest`;
     const navDownloadBtn = document.getElementById('navDownloadBtn');
     const mainDownloadBtn = document.getElementById('mainDownloadBtn');
     const apkSizeEl = document.getElementById('apkSize');
@@ -1618,35 +1618,33 @@
     const vtLink = document.getElementById('vtLink');
     const scrollProgress = document.getElementById('scrollProgress');
     const heroOrb = document.getElementById('heroOrb');
+    let zexMetadata = null;
 
     navDownloadBtn.setAttribute('href', APK_URL);
     mainDownloadBtn.setAttribute('href', APK_URL);
     navDownloadBtn.removeAttribute('download');
     mainDownloadBtn.removeAttribute('download');
 
-    const fullSha = copyShaBtn.dataset.sha || '';
-    const isValidSha = /^[a-f0-9]{64}$/i.test(fullSha);
-    const formattedSha = isValidSha
-      ? `${fullSha.slice(0, 8)}...${fullSha.slice(-8)}`
-      : '';
-
-    if (isValidSha) {
-      shaPreview.textContent = formattedSha;
-      vtLink.href = 'https://www.virustotal.com/gui/file/' + fullSha.toLowerCase();
+    const initialSha = copyShaBtn.dataset.sha || '';
+    if (/^[a-f0-9]{64}$/i.test(initialSha)) {
+      shaPreview.textContent = `${initialSha.slice(0, 8)}...${initialSha.slice(-8)}`;
+      vtLink.href = `https://www.virustotal.com/gui/file/${initialSha.toLowerCase()}`;
     }
 
     copyShaBtn.addEventListener('click', async () => {
-      if (!isValidSha) return;
+      const currentSha = zexMetadata?.sha256 || copyShaBtn.dataset.sha || '';
+      if (!/^[a-f0-9]{64}$/i.test(currentSha)) return;
+      const currentPreview = `${currentSha.slice(0, 8)}...${currentSha.slice(-8)}`;
       try {
-        await navigator.clipboard.writeText(fullSha);
+        await navigator.clipboard.writeText(currentSha);
         shaPreview.textContent = 'Copied';
         window.setTimeout(() => {
-          shaPreview.textContent = formattedSha;
+          shaPreview.textContent = currentPreview;
         }, 1800);
       } catch {
         shaPreview.textContent = 'Copy unavailable';
         window.setTimeout(() => {
-          shaPreview.textContent = formattedSha;
+          shaPreview.textContent = currentPreview;
         }, 1800);
       }
     });
@@ -1704,35 +1702,51 @@
       });
     });
 
-    fetch(RELEASE_API_URL)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((release) => {
-        const asset = release?.assets?.find((item) => item.name === 'zex.apk');
-        if (!asset) {
-          return;
-        }
-        if (asset.browser_download_url) {
-          navDownloadBtn.setAttribute('href', asset.browser_download_url);
-          mainDownloadBtn.setAttribute('href', asset.browser_download_url);
-        }
-        if (asset.size > 0 && apkSizeEl) {
-          apkSizeEl.textContent = (asset.size / (1024 * 1024)).toFixed(1) + ' MB';
-        }
-        if (asset.updated_at && apkDateEl) {
-          const parsedDate = new Date(asset.updated_at);
-          if (!Number.isNaN(parsedDate.getTime())) {
-            apkDateEl.textContent = parsedDate.toLocaleDateString('en-US', {
-              month: 'short',
-              day: 'numeric',
-              year: 'numeric'
-            });
-          }
-        }
-        if (apkStatusEl) {
-          apkStatusEl.textContent = `Verified release ${release.tag_name} · Direct GitHub CDN`;
-        }
+    fetch(`./version.json?t=${Date.now()}`)
+      .then((response) => {
+        if (!response.ok) throw new Error(`Release metadata request failed: ${response.status}`);
+        return response.json();
       })
-      .catch(() => {});
+      .then((metadata) => {
+        zexMetadata = metadata;
+        const metadataSha = typeof metadata.sha256 === 'string' ? metadata.sha256 : '';
+        const downloadUrl = typeof metadata.downloadUrl === 'string' ? metadata.downloadUrl : APK_URL;
+        const releaseDate = metadata.updatedAt ? new Date(metadata.updatedAt) : null;
+        const formattedDate = releaseDate && !Number.isNaN(releaseDate.getTime())
+          ? releaseDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+          : '';
+
+        document.querySelectorAll('[data-zex="version"]').forEach((element) => {
+          element.textContent = `v${metadata.version}`;
+        });
+        document.querySelectorAll('[data-zex="sha256"]').forEach((element) => {
+          element.textContent = metadataSha
+            ? `${metadataSha.slice(0, 8)}...${metadataSha.slice(-8)}`
+            : '';
+        });
+        document.querySelectorAll('[data-zex="copy-sha256"]').forEach((element) => {
+          if (metadataSha) element.dataset.sha = metadataSha;
+        });
+        document.querySelectorAll('[data-zex="size"]').forEach((element) => {
+          if (metadata.sizeMb) element.textContent = metadata.sizeMb;
+        });
+        document.querySelectorAll('[data-zex="date"]').forEach((element) => {
+          if (formattedDate) element.textContent = formattedDate;
+        });
+        document.querySelectorAll('[data-zex="download"]').forEach((element) => {
+          element.setAttribute('href', downloadUrl);
+        });
+        document.querySelectorAll('[data-zex="virustotal"]').forEach((element) => {
+          if (metadata.virustotalUrl) element.setAttribute('href', metadata.virustotalUrl);
+        });
+        if (metadataSha) shaPreview.textContent = `${metadataSha.slice(0, 8)}...${metadataSha.slice(-8)}`;
+        if (metadata.sizeMb) apkSizeEl.textContent = metadata.sizeMb;
+        if (formattedDate) apkDateEl.textContent = formattedDate;
+        if (apkStatusEl) apkStatusEl.textContent = `Verified release v${metadata.version} · Direct GitHub CDN`;
+      })
+      .catch((error) => {
+        console.error('Unable to load release metadata.', error);
+      });
 
     copyLinkBtn.addEventListener('click', () => {
       if (navigator.clipboard && navigator.clipboard.writeText) {
